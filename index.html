@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalcIA - Calculatrice IA Gratuite en Ligne</title>
+    <meta name="description" content="CalcIA est une calculatrice intelligente alimentée par l'IA pour calculs maths basiques et avancés. Gratuite, accessible sur mobile et PC, avec explications IA. Calculatrice IA gratuite, maths en ligne, accessible mobile.">
+    <meta name="keywords" content="calculatrice IA gratuite, calculs maths en ligne, calculatrice intelligente, maths gratuites, accessible mobile, calculatrice en ligne IA">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 400px;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            min-height: 50px;
+        }
+        #result h2 {
+            margin: 0;
+            color: #28a745;
+        }
+        #result p {
+            margin: 5px 0 0 0;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CalcIA</h1>
+        <p>Entrez une expression mathématique (ex: 2+2*3, sqrt(16), sin(30)) :</p>
+        <input type="text" id="expression" placeholder="Votre calcul ici...">
+        <button onclick="calculate()">Calculer</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const apiKey = 'VOTRE_CLE_API_OPENAI_ICI'; // Remplacez par votre clé API OpenAI
+
+        async function calculate() {
+            const expression = document.getElementById('expression').value.trim();
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '';
+
+            if (!expression) {
+                resultDiv.innerHTML = '<p style="color: red;">Veuillez entrer une expression.</p>';
+                return;
+            }
+
+            // Essai de calcul basique avec eval sécurisé pour maths
+            try {
+                // Vérifier si c'est une expression simple (pas de fonctions complexes)
+                if (/^[0-9+\-*/().\s]+$/.test(expression)) {
+                    const result = eval(expression);
+                    resultDiv.innerHTML = `
+                        <h2>Résultat : ${result}</h2>
+                        <p>Calcul basique effectué.</p>
+                    `;
+                    return;
+                }
+            } catch (e) {
+                // Si eval échoue, passer à l'IA
+            }
+
+            // Appel à l'IA pour calculs complexes
+            try {
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-3.5-turbo',
+                        messages: [
+                            { role: 'system', content: 'Tu es CalcIA. Calcule précisément : ' + expression + '. Réponds seulement avec le résultat numérique et une brève explication.' },
+                            { role: 'user', content: expression }
+                        ],
+                        max_tokens: 100
+                    })
+                });
+
+                const data = await response.json();
+                if (data.choices && data.choices[0]) {
+                    const aiResponse = data.choices[0].message.content;
+                    resultDiv.innerHTML = `
+                        <h2>Résultat IA :</h2>
+                        <p>${aiResponse}</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<p style="color: red;">Erreur IA : Vérifiez votre clé API ou réessayez.</p>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<p style="color: red;">Erreur de connexion. Vérifiez votre connexion ou clé API.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
